@@ -4,7 +4,6 @@ import { MethodBadge } from '@usebruno/api-shared/components/MethodBadge/MethodB
 import { ChevronArrow } from '../../ChevronArrow/ChevronArrow';
 import { CopyButton } from '@usebruno/api-shared/ui/CopyButton/CopyButton';
 import { PropertyTable } from '@usebruno/api-shared/components/PropertyTable/PropertyTable';
-import { TruncatedText } from '@usebruno/api-shared/components/TruncatedText/TruncatedText';
 import { VariableText } from '@usebruno/api-shared/components/VariableText/VariableText';
 import { useResolvedVariables } from '@usebruno/api-shared/hooks/useVariableResolver';
 import { Description } from '@usebruno/api-shared/components/Description/Description';
@@ -326,9 +325,9 @@ export const ExampleCard: React.FC<ExampleCardProps> = ({ example, method, url, 
 
               <div className="example-url-row">
                 <MethodBadge method={displayMethod} />
-                <TruncatedText className="example-url-text" text={displayUrl}>
+                <span className="example-url-text">
                   <VariableText value={displayUrl} />
-                </TruncatedText>
+                </span>
                 <CodeSnippetTabs
                   variant="embedded"
                   method={displayMethod}

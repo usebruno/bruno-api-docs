@@ -71,7 +71,7 @@ describe('useInheritance', () => {
         source: { level: 'collection', name: 'Billing API', uuid: COLLECTION_ROOT_CRUMB }
       });
       expect(data.effectiveAuth).toBeUndefined();
-      expect(data.resolvedAuth.source).toBeUndefined();
+      expect(data.resolvedAuth.source).toEqual({ level: 'collection', name: 'Billing API', uuid: COLLECTION_ROOT_CRUMB });
     });
 
     it('names the source "Collection" when there is no collection', () => {

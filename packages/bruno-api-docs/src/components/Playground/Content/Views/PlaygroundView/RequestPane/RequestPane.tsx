@@ -41,6 +41,7 @@ import {
   type InheritedSourceTab
 } from '@/utils/request';
 import { keyValueRowToEntry } from '@/utils/keyValueRow';
+import { getItemUuid } from '@/utils/itemUtils';
 
 interface RequestPaneProps {
   item: HttpRequest;
@@ -134,6 +135,7 @@ const RequestPane: React.FC<RequestPaneProps> = ({
 
   const renderParams = () => (
     <ParamsTab
+      key={getItemUuid(item)}
       params={params}
       onParamsChange={handleParamsChange}
     />
@@ -151,6 +153,7 @@ const RequestPane: React.FC<RequestPaneProps> = ({
 
   const renderHeaders = () => (
     <HeadersTab
+      key={getItemUuid(item)}
       headers={headers}
       onHeadersChange={handleHeadersChange}
       description="Headers sent with this request."

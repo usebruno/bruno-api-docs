@@ -55,6 +55,12 @@ import type {
 
 export type * from './request.types';
 
+export const humanizeAuthMode = (auth: Auth | undefined, labels: Record<string, string>): string => {
+  if (!auth) return 'No Auth';
+  if (auth === 'inherit') return 'Inherit';
+  return labels[auth.type] || auth.type;
+};
+
 /** Identity of an inherited-config source — the single source of truth shared by the auth resolvers
  *  and the header/variable collectors, so an inherited row and the auth chip link to the same node. */
 export const folderSource = (folder: Item): InheritedSource => ({
@@ -105,15 +111,10 @@ export const resolveInheritedAuth = (
   }
 
   const collectionAuth = collection?.request?.auth as Auth | undefined;
-  if (isConcrete(collectionAuth)) {
-    return {
-      auth: collectionAuth,
-      source: collectionSource(collection)
-    };
-  }
-
-  // Nothing concrete anywhere up the chain — the request effectively sends No Auth, not "Inherit".
-  return { auth: undefined };
+  return {
+    auth: isConcrete(collectionAuth) ? collectionAuth : undefined,
+    source: collectionSource(collection)
+  };
 };
 
 /**

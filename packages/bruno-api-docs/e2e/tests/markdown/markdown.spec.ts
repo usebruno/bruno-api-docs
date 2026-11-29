@@ -159,6 +159,13 @@ test.describe('Rendered markdown documentation', () => {
     });
   });
 
+  test('keeps placeholder text like <token> instead of treating it as html', async ({ folderPage }) => {
+    const docs = folderPage.folderMarkdownDocs;
+    await expect(docs).toContainText('Authorization: Bearer <token>');
+    await expect(docs).toContainText('Set the <title> field.');
+    await expect(docs.getByText('raw html', { exact: true })).toBeVisible();
+  });
+
   test('gives an empty table row the same height as a filled one, like the app', async ({ folderPage }) => {
     const table = folderPage.folderMarkdownDocs.locator('table', { hasText: 'alpha' });
     const rows = table.locator('tbody tr');

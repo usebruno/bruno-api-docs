@@ -679,6 +679,10 @@ items:
 
       #### Raw HTML
 
+      Authorization: Bearer <token>
+
+      Set the <title> field.
+
       <div>raw html</div>
 
       <img alt="Billing badge" width="40" height="40" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=" onerror="window.__ocInjected = 'img'">

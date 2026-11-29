@@ -13,6 +13,16 @@ const SANITIZE_CONFIG: Config = {
   SANITIZE_NAMED_PROPS: true
 };
 
+const RAW_TEXT_TAGS = new Set(['title', 'textarea', 'style', 'script', 'template', 'iframe', 'noscript', 'xmp']);
+
+const isRealHtml = (html: string): boolean => {
+  if (html.startsWith('<!')) return true;
+  const name = /^<\/?([a-z][a-z0-9-]*)/i.exec(html.trim())?.[1]?.toLowerCase();
+  if (!name || name.includes('-')) return false;
+  if (RAW_TEXT_TAGS.has(name)) return new RegExp(`</${name}\\s*>`, 'i').test(html);
+  return !(document.createElement(name) instanceof HTMLUnknownElement);
+};
+
 const RENDERER_CLASS = /^(heading-[1-6]|task-list-item|task-list-item-checkbox|task-list-item-content|contains-task-list|md-table-scroll|hljs|hljs-[\w-]+|[a-z]+_{1,2}|language-[\w+#.-]+)$/;
 
 const createSanitizer = (): DOMPurify | null => {
@@ -161,6 +171,11 @@ export const createMarkdownRenderer = (): MarkdownIt => {
   markdownIt.renderer.rules.table_close = () => '</table></div>';
 
   if (sanitizer) {
+    const keepRealHtml: MarkdownIt['renderer']['rules']['html_inline'] = (tokens, idx) =>
+      isRealHtml(tokens[idx].content) ? tokens[idx].content : markdownIt.utils.escapeHtml(tokens[idx].content);
+    markdownIt.renderer.rules.html_inline = keepRealHtml;
+    markdownIt.renderer.rules.html_block = keepRealHtml;
+
     const render = markdownIt.render.bind(markdownIt);
     markdownIt.render = (src, env) => sanitizer.sanitize(render(src, env), SANITIZE_CONFIG);
     const renderInline = markdownIt.renderInline.bind(markdownIt);

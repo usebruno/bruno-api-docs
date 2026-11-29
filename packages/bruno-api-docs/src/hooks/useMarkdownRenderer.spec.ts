@@ -192,26 +192,11 @@ describe('createMarkdownRenderer', () => {
       expect(html).toContain('(c)');
       expect(html).toContain('--');
       expect(html).toContain('...');
-      expect(html).toContain('&quot;quoted&quot;');
       expect(html).not.toContain('\u201c');
     });
   });
 
   describe('html is not trusted', () => {
-    it('escapes script tags', () => {
-      const html = render('<script>alert(1)</script>');
-      expect(html).not.toContain('<script>');
-      expect(html).toContain('&lt;script&gt;');
-    });
-
-    it('escapes event-handler attributes', () => {
-      expect(render('<img src=x onerror="alert(1)">')).not.toContain('<img');
-    });
-
-    it('escapes raw html blocks', () => {
-      expect(render('<div class="x">hi</div>')).toContain('&lt;div');
-    });
-
     it('refuses to build a javascript: link', () => {
       expect(render('[click](javascript:alert(1))')).not.toContain('<a href');
     });

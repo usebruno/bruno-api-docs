@@ -104,22 +104,22 @@ describe('KeyValueTable — rowConfig', () => {
   const table = <KeyValueTable data={mixedRows} onChange={noop} showDescription rowConfig={rowConfig} />;
 
   it('renders a full-width row spanning every column', () => {
-    const cell = getByTestId(getByTestId(useRenderToDom(table), 'section-row'), 'key-value-table-full-width-cell');
+    const cell = getByTestId(getByTestId(useRenderToDom(table), 'key-value-table-section-row'), 'key-value-table-full-width-cell');
     expect(cell.getAttribute('class')).toBe('full-width-row');
     expect(cell.getAttribute('colspan')).toBe('4');
     expect(cell.text).toBe('Inherited');
   });
 
   it('renders read-only rows as text with a disabled checkbox and the custom action', () => {
-    const row = getByTestId(useRenderToDom(table), 'inherited-row');
+    const row = getByTestId(useRenderToDom(table), 'key-value-table-inherited-row');
     expect(row.getAttribute('class')).toBe('inherited-row');
     expect(queryByTestId(row, 'key-value-table-name-input')).toBeNull();
     expect(getByTestId(row, 'key-value-table-name-text').text).toBe('X-Tenant');
     expect(getByTestId(row, 'key-value-table-value-text').text).toBe('acme');
     expect(getByTestId(row, 'key-value-table-description-text').text).toBe('Tenant');
-    expect(getByTestId(row, 'column-checkbox-input').hasAttribute('disabled')).toBe(true);
+    expect(getByTestId(row, 'key-value-table-checkbox-input').hasAttribute('disabled')).toBe(true);
     getByTestId(row, 'source-link');
-    expect(queryByTestId(row, 'column-delete')).toBeNull();
+    expect(queryByTestId(row, 'key-value-table-delete')).toBeNull();
   });
 
   describe('full-width row span', () => {
@@ -127,7 +127,7 @@ describe('KeyValueTable — rowConfig', () => {
     const typeColumn = { key: 'type', label: 'Type', render: () => <span>text</span> };
     const scopeColumn = { key: 'scope', label: 'Scope', render: () => <span>runtime</span> };
     const sectionSpan = (root: ReturnType<typeof useRenderToDom>) =>
-      getByTestId(getByTestId(root, 'section-row'), 'key-value-table-full-width-cell').getAttribute('colspan');
+      getByTestId(getByTestId(root, 'key-value-table-section-row'), 'key-value-table-full-width-cell').getAttribute('colspan');
 
     it('spans key, value, an additional column and the actions column when actions are not inline', () => {
       const root = useRenderToDom(
@@ -176,7 +176,7 @@ describe('KeyValueTable — rowConfig', () => {
       const root = useRenderToDom(
         <KeyValueTable data={inheritedRow} onChange={noop} additionalColumns={[typeColumn]} rowConfig={rowConfig} />
       );
-      expect(query(getByTestId(root, 'inherited-row'), 'td.col-type').innerHTML).toBe('');
+      expect(query(getByTestId(root, 'key-value-table-inherited-row'), 'td.col-type').innerHTML).toBe('');
     });
 
     it('renders no inline trailing content', () => {
@@ -189,7 +189,7 @@ describe('KeyValueTable — rowConfig', () => {
           rowConfig={rowConfig}
         />
       );
-      const row = getByTestId(root, 'inherited-row');
+      const row = getByTestId(root, 'key-value-table-inherited-row');
       expect(queryByTestId(row, 'key-value-table-value-trailing')).toBeNull();
       expect(queryByTestId(row, 'type-column')).toBeNull();
     });
@@ -198,7 +198,7 @@ describe('KeyValueTable — rowConfig', () => {
       const readOnly = useRenderToDom(
         <KeyValueTable data={inheritedRow} onChange={noop} getRowError={alwaysError} rowConfig={rowConfig} />
       );
-      expect(queryByTestId(getByTestId(readOnly, 'inherited-row'), 'key-value-table-error')).toBeNull();
+      expect(queryByTestId(getByTestId(readOnly, 'key-value-table-inherited-row'), 'key-value-table-error')).toBeNull();
 
       const editable = useRenderToDom(
         <KeyValueTable data={editableRow} onChange={noop} getRowError={alwaysError} rowConfig={rowConfig} />
@@ -209,7 +209,7 @@ describe('KeyValueTable — rowConfig', () => {
 
   it('keeps editable rows editable and appends the trailing blank row after them', () => {
     const root = useRenderToDom(table);
-    getByTestId(getByTestId(root, 'key-value-table-row-x-trace'), 'column-delete');
+    getByTestId(getByTestId(root, 'key-value-table-row-x-trace'), 'key-value-table-delete');
     expect(getByTestId(root, 'key-value-table-add-row').getAttribute('class')).toBe('empty-row');
     expect(root.querySelectorAll('[data-testid="key-value-table-add-row"]')).toHaveLength(1);
   });

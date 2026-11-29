@@ -1,7 +1,6 @@
 import type { OpenCollection } from '@opencollection/types';
 import type { Item } from '@opencollection/types/collection/item';
 import type {
-  HttpRequest,
   HttpRequestBody,
   HttpRequestBodyVariant,
   FileBodyVariant,
@@ -501,27 +500,6 @@ export const getInheritedConfig = (
     preVars: enabledVarKeys(own.preVars),
     postVars: enabledVarKeys(own.postVars)
   });
-
-/** Headers the request inherits (nearest parent wins, case-insensitive, disabled dropped). */
-export const getInheritedHeaders = (
-  collection: OpenCollection | null | undefined,
-  ancestry: Item[],
-  item: HttpRequest
-): InheritedHeaderRow[] => getInheritedConfig(collection, ancestry, item).headers;
-
-/** Pre-request variables the request inherits (nearest parent wins), excluding any it defines. */
-export const getInheritedPreRequestVars = (
-  collection: OpenCollection | null | undefined,
-  ancestry: Item[],
-  item: HttpRequest
-): InheritedPreRequestVarRow[] => getInheritedConfig(collection, ancestry, item).preVars;
-
-/** Post-response captures the request inherits (nearest parent wins), excluding any it defines. */
-export const getInheritedPostResponseVars = (
-  collection: OpenCollection | null | undefined,
-  ancestry: Item[],
-  item: HttpRequest
-): InheritedPostResponseVarRow[] => getInheritedConfig(collection, ancestry, item).postVars;
 
 /** Longest method the badge shows in full; anything longer is cut to three letters. */
 const FULL_METHOD_MAX_LENGTH = 5;

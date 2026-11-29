@@ -50,6 +50,7 @@ interface HeadersTabProps {
   description?: string;
   inheritedHeaders?: InheritedHeader[];
   onNavigateToSource?: (uuid: string, tab: InheritedSourceTab) => void;
+  testId?: string;
 }
 
 const getHeaderError = (row: HeaderTableRow, _index: number, field: 'name' | 'value'): string | null => {
@@ -89,7 +90,8 @@ const HeadersDisplay: React.FC<Omit<HeadersTabProps, 'title' | 'description'>> =
   headers,
   onHeadersChange,
   inheritedHeaders = [],
-  onNavigateToSource
+  onNavigateToSource,
+  testId = 'headers-tab'
 }) => {
   const [showKeyValueTable, setShowKeyValueTable] = useState(true);
   const [showAdditionalHeaders, setShowAdditionalHeaders] = useSessionStorage(
@@ -136,9 +138,9 @@ const HeadersDisplay: React.FC<Omit<HeadersTabProps, 'title' | 'description'>> =
     isCheckboxDisabled: (row) => row.rowType === ROW_TYPE.INHERITED,
     className: (row) => (row.rowType ? `${row.rowType}-header-row` : ''),
     testId: (row) => {
-      if (row.rowType === ROW_TYPE.SECTION) return `${row.section}-headers-section-row`;
-      if (row.rowType === ROW_TYPE.INHERITED) return `inherited-header-row-${row.name.toLowerCase()}`;
-      return row.name ? `request-header-row-${row.name.toLowerCase()}` : 'request-header-add-row';
+      if (row.rowType === ROW_TYPE.SECTION) return `${row.section}-section`;
+      if (row.rowType === ROW_TYPE.INHERITED) return `inherited-row-${row.name.toLowerCase()}`;
+      return undefined;
     },
     renderFullWidth: (row) => {
       if (row.rowType !== ROW_TYPE.SECTION) return null;
@@ -149,7 +151,7 @@ const HeadersDisplay: React.FC<Omit<HeadersTabProps, 'title' | 'description'>> =
         <button
           type="button"
           className="headers-section-toggle"
-          data-testid={`${row.section}-headers-section-toggle`}
+          data-testid={`${testId}-${row.section}-section-toggle`}
           aria-expanded={row.expanded}
           onClick={toggle}
         >
@@ -165,7 +167,7 @@ const HeadersDisplay: React.FC<Omit<HeadersTabProps, 'title' | 'description'>> =
           source={row.source}
           itemName={row.name}
           onNavigate={navigateToSource}
-          testId={`inherited-header-source-${row.name.toLowerCase()}`}
+          testId={`${testId}-source-${row.name.toLowerCase()}`}
         />
       );
     }
@@ -197,7 +199,7 @@ const HeadersDisplay: React.FC<Omit<HeadersTabProps, 'title' | 'description'>> =
             <button
               type="button"
               className="toggle-inherited-headers select-none"
-              data-testid="toggle-inherited-headers"
+              data-testid={`${testId}-toggle-inherited`}
               aria-pressed={showAdditionalHeaders}
               onClick={toggleAdditionalHeaders}
             >
@@ -229,7 +231,8 @@ export const HeadersTab: React.FC<HeadersTabProps> = ({
   title,
   description,
   inheritedHeaders,
-  onNavigateToSource
+  onNavigateToSource,
+  testId
 }) => {
   return (
     <StyledWrapper className="space-y-3">
@@ -244,6 +247,7 @@ export const HeadersTab: React.FC<HeadersTabProps> = ({
         onHeadersChange={onHeadersChange}
         inheritedHeaders={inheritedHeaders}
         onNavigateToSource={onNavigateToSource}
+        testId={testId}
       />
     </StyledWrapper>
   );

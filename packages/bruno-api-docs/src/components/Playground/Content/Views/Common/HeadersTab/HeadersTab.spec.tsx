@@ -18,7 +18,7 @@ describe('HeadersTab', () => {
       />
     );
     const cell = (row: string, field: 'name' | 'value') =>
-      getByTestId(getByTestId(root, `request-header-row-${row}`), `key-value-table-${field}-input`).getAttribute('value');
+      getByTestId(getByTestId(root, `key-value-table-row-${row}`), `key-value-table-${field}-input`).getAttribute('value');
     expect(cell('content-type', 'name')).toBe('Content-Type');
     expect(cell('content-type', 'value')).toBe('application/json');
     expect(cell('accept', 'name')).toBe('Accept');
@@ -77,7 +77,7 @@ describe('HeadersTab', () => {
 
   it('renders no additional-headers toggle when nothing is inherited, keeping Bulk edit', () => {
     const root = useRenderToDom(<HeadersTab headers={[]} onHeadersChange={noop} />);
-    expect(queryByTestId(root, 'toggle-inherited-headers')).toBeNull();
+    expect(queryByTestId(root, 'headers-tab-toggle-inherited')).toBeNull();
     expect(getByTestId(root, 'bulk-edit-toggle').text.trim()).toBe('Bulk edit');
   });
 
@@ -91,11 +91,11 @@ describe('HeadersTab', () => {
       const root = useRenderToDom(
         <HeadersTab headers={[]} onHeadersChange={noop} inheritedHeaders={inheritedHeaders} />
       );
-      const toggle = getByTestId(root, 'toggle-inherited-headers');
+      const toggle = getByTestId(root, 'headers-tab-toggle-inherited');
       expect(toggle.text.trim()).toBe('Show Additional Headers (2)');
       expect(toggle.getAttribute('aria-pressed')).toBe('false');
-      expect(queryByTestId(root, 'inherited-headers-section-row')).toBeNull();
-      expect(queryByTestId(root, 'inherited-header-row-x-tenant-id')).toBeNull();
+      expect(queryByTestId(root, 'key-value-table-inherited-section')).toBeNull();
+      expect(queryByTestId(root, 'key-value-table-inherited-row-x-tenant-id')).toBeNull();
       expect(getByTestId(root, 'bulk-edit-toggle').text.trim()).toBe('Bulk edit');
     });
 
@@ -109,19 +109,19 @@ describe('HeadersTab', () => {
 
       it('groups inherited and request headers under their section rows', () => {
         const root = useRenderToDom(groupedTab);
-        expect(getByTestId(root, 'inherited-headers-section-toggle').text.trim()).toBe('Inherited Headers');
-        expect(getByTestId(root, 'request-headers-section-toggle').text.trim()).toBe('Request Headers (1)');
-        expect(getByTestId(root, 'toggle-inherited-headers').text.trim()).toBe('Hide Additional Headers');
+        expect(getByTestId(root, 'headers-tab-inherited-section-toggle').text.trim()).toBe('Inherited Headers');
+        expect(getByTestId(root, 'headers-tab-request-section-toggle').text.trim()).toBe('Request Headers (1)');
+        expect(getByTestId(root, 'headers-tab-toggle-inherited').text.trim()).toBe('Hide Additional Headers');
       });
 
       it('renders inherited headers read-only with a disabled checkbox and keeps request headers editable', () => {
         const root = useRenderToDom(groupedTab);
-        const inherited = getByTestId(root, 'inherited-header-row-x-tenant-id');
+        const inherited = getByTestId(root, 'key-value-table-inherited-row-x-tenant-id');
         expect(inherited.getAttribute('class')).toBe('inherited-header-row');
         expect(getByTestId(inherited, 'key-value-table-name-text').text).toBe('X-Tenant-Id');
-        expect(getByTestId(inherited, 'column-checkbox-input').hasAttribute('disabled')).toBe(true);
-        getByTestId(inherited, 'inherited-header-source-x-tenant-id');
-        const requestRow = getByTestId(root, 'request-header-row-x-trace');
+        expect(getByTestId(inherited, 'key-value-table-checkbox-input').hasAttribute('disabled')).toBe(true);
+        getByTestId(inherited, 'headers-tab-source-x-tenant-id');
+        const requestRow = getByTestId(root, 'key-value-table-row-x-trace');
         expect(getByTestId(requestRow, 'key-value-table-name-input').getAttribute('value')).toBe('X-Trace');
       });
     });

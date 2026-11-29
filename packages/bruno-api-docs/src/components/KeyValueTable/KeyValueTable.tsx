@@ -114,6 +114,10 @@ const KeyValueTable = <R extends KeyValueRow = KeyValueRow>({
   } = rowConfig;
   // Rows without a rowConfig id are named after their key; the unnamed trailing row is the add row.
   const defaultRowTestId = (row: R) => (row.name ? `${testId}-row-${row.name.toLowerCase()}` : `${testId}-add-row`);
+  const rowTestIdFor = (row: R) => {
+    const custom = rowTestId?.(row);
+    return custom ? `${testId}-${custom}` : defaultRowTestId(row);
+  };
   const { isFound, names } = useResolvedVariables();
   const { rows, updateField, removeRow } = useEditableRows(data, onChange, {
     disableNewRow,
@@ -307,7 +311,7 @@ const KeyValueTable = <R extends KeyValueRow = KeyValueRow>({
               const fullWidthContent = renderFullWidth?.(row);
               if (fullWidthContent) {
                 return (
-                  <tr key={row.id} className={cx(rowClasses)} data-testid={rowTestId?.(row) ?? defaultRowTestId(row)}>
+                  <tr key={row.id} className={cx(rowClasses)} data-testid={rowTestIdFor(row)}>
                     <td className="full-width-row" colSpan={columnCount} data-testid={`${testId}-full-width-cell`}>
                       {fullWidthContent}
                     </td>
@@ -326,7 +330,7 @@ const KeyValueTable = <R extends KeyValueRow = KeyValueRow>({
                 <button
                   type="button"
                   className="delete-button"
-                  data-testid="column-delete"
+                  data-testid={`${testId}-delete`}
                   onClick={() => removeRow(index)}
                   aria-label="Delete row"
                   title="Delete row"
@@ -384,7 +388,7 @@ const KeyValueTable = <R extends KeyValueRow = KeyValueRow>({
               );
 
               return (
-                <tr key={row.id} className={cx(rowClasses)} data-testid={rowTestId?.(row) ?? defaultRowTestId(row)}>
+                <tr key={row.id} className={cx(rowClasses)} data-testid={rowTestIdFor(row)}>
                   <td className="col-key">
                     <div className="key-cell">
                       {showEnabled && (
@@ -395,7 +399,7 @@ const KeyValueTable = <R extends KeyValueRow = KeyValueRow>({
                               ariaLabel={row.name ? `Enable ${row.name}` : 'Enable row'}
                               disabled={isCheckboxDisabled?.(row)}
                               onChange={(e) => updateField(index, 'enabled', e.target.checked)}
-                              testId="column-checkbox"
+                              testId={`${testId}-checkbox`}
                             />
                           )}
                         </span>

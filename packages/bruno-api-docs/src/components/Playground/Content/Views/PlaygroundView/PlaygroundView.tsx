@@ -196,6 +196,7 @@ const HttpRequestPlaygroundView: React.FC<PlaygroundViewProps> = ({
             }
           >
             <RequestPane
+              key={itemUuid}
               item={editableItem}
               onItemChange={handleItemChange}
               inheritedAuth={inheritedAuth}

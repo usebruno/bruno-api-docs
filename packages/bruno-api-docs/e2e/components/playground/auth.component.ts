@@ -33,4 +33,9 @@ export class RequestAuthComponent extends BaseComponent {
     await this.modeSelect.click();
     await this.option(value).click();
   }
+
+  async selectPanelMode(value: string): Promise<void> {
+    await this.panelModeSelect.click();
+    await this.page.getByTestId(`auth-tab-mode-select-${value}`).click();
+  }
 }

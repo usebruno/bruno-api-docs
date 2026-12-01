@@ -2,8 +2,8 @@ import { useMemo } from 'react';
 import type { OpenCollection } from '@opencollection/types';
 import type { Item } from '@opencollection/types/collection/item';
 import type { Auth } from '@opencollection/types/common/auth';
-import { useMarkdownRenderer } from './useMarkdownRenderer';
-import { useInheritance } from './useInheritance';
+import { useMarkdownRenderer } from '@usebruno/api-shared/hooks/useMarkdownRenderer';
+import { useInheritance } from '@usebruno/api-shared/hooks/useInheritance';
 import {
   getItemName,
   getRequestUrl,
@@ -16,20 +16,20 @@ import {
   getInheritedTags,
   isWebSocketRequest,
   type SupportedRequestItem
-} from '@/utils/schemaHelpers';
+} from '@usebruno/api-shared/utils/schemaHelpers';
 import {
   getPreRequestVars,
   getPostResponseVars,
   buildScriptChain,
   getScriptFlow,
   headerRows
-} from '@/utils/request';
+} from '@usebruno/api-shared/utils/request';
 import { collectAssertions } from '@/utils/assertions';
-import { collectTests, collectRawTestScripts } from '@/utils/fileUtils';
-import { resolvePathAndQueryParams } from '@/utils/pathParams';
-import { buildBreadcrumbSegments } from '@/utils/common';
+import { collectTests, collectRawTestScripts } from '@usebruno/api-shared/utils/fileUtils';
+import { resolvePathAndQueryParams } from '@usebruno/api-shared/utils/pathParams';
+import { buildBreadcrumbSegments } from '@usebruno/api-shared/utils/common';
 import { inheritedHeaderRows } from '@/components/PropertyTable/inheritedRows';
-import type { BreadcrumbSegment } from '@/ui/Breadcrumb/Breadcrumb';
+import type { BreadcrumbSegment } from '@usebruno/api-shared/ui/Breadcrumb/Breadcrumb';
 
 export const useRequestPageData = (
   collection: OpenCollection | null | undefined,

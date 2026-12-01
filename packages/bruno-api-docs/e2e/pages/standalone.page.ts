@@ -46,7 +46,13 @@ export class StandalonePage extends BasePage {
     return `${appConfig.standaloneURL}/index.html${hash}`;
   }
 
+  // These specs were written for the bottom dock; the app default is the modal, which portals outside the instance.
+  private async preferBottomDock(): Promise<void> {
+    await this.page.addInitScript(() => sessionStorage.setItem('oc-docs:playgroundDock', 'bottom'));
+  }
+
   async goto(hash = ''): Promise<void> {
+    await this.preferBottomDock();
     await this.navigate(this.url(hash));
   }
 
@@ -56,6 +62,7 @@ export class StandalonePage extends BasePage {
       const response = await route.fetch();
       await route.fulfill({ response, headers: { ...response.headers(), 'content-security-policy': policy } });
     });
+    await this.preferBottomDock();
     await this.navigate(`${url}${hash}`);
   }
 

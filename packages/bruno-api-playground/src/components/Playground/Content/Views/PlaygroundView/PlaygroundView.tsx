@@ -1,8 +1,7 @@
 import { useState, useEffect, useMemo, useCallback } from 'react';
-import type { HttpRequest, HttpRequestHeader } from '@opencollection/types/requests/http';
+import type { HttpRequest } from '@opencollection/types/requests/http';
 import type { OpenCollection as OpenCollectionCollection } from '@opencollection/types';
 import type { Item } from '@opencollection/types/collection/item';
-import type { Auth } from '@opencollection/types/common/auth';
 import { getAncestorsByUuid } from '@usebruno/api-shared/utils/fileUtils';
 import { ItemVariableResolverProvider } from '@usebruno/api-shared/hooks';
 import TitleLabel from '../../../../TitleLabel/TitleLabel';
@@ -12,12 +11,13 @@ import ResponsePane from './ResponsePane/ResponsePane';
 import { usePromptVariables } from './usePromptVariables';
 import { PromptVariablesModal } from '../../../../PromptVariablesModal/PromptVariablesModal';
 import type { Workspace } from '../../../../../state/workspace';
-import { getItemName, isPlaygroundUnsupported, getRequestAuth, getRequestHeaders } from '@usebruno/api-shared/utils/schemaHelpers';
-import { getInheritedAuthSummary, resolveInheritedAuth, getInheritedHeaders } from '@usebruno/api-shared/utils/request';
+import { getItemName, isPlaygroundUnsupported } from '@usebruno/api-shared/utils/schemaHelpers';
+import type { InheritedSourceTab } from '@usebruno/api-shared/utils/request';
 import UnsupportedRequest from '../../../../UnsupportedRequest/UnsupportedRequest';
 import { FileNotFoundIcon } from '@usebruno/api-shared/assets/icons';
 import { useSplitPane } from '../../../../../hooks/useSplitPane';
 import { useDebouncedSave } from '../../../../../hooks/useDebouncedSave';
+import { useInheritance } from '@usebruno/api-shared/hooks/useInheritance';
 import { SplitDivider } from '../../../../SplitDivider/SplitDivider';
 import { playgroundRuns, PLAYGROUND_CLOSED } from '@usebruno/api-shared/session/playgroundRuns';
 import type { RunRequestResponse } from '@usebruno/api-shared/types/run';
@@ -34,6 +34,7 @@ interface PlaygroundViewProps {
   response: RunRequestResponse;
   requestStartedAt: number | null;
   actions: Workspace;
+  onNavigateToSource?: (uuid: string, tab: InheritedSourceTab) => void;
 }
 
 const HttpRequestPlaygroundView: React.FC<PlaygroundViewProps> = ({
@@ -43,7 +44,8 @@ const HttpRequestPlaygroundView: React.FC<PlaygroundViewProps> = ({
   orientation = 'horizontal',
   response,
   requestStartedAt,
-  actions
+  actions,
+  onNavigateToSource
 }) => {
   const [editableItem, setEditableItem] = useState<HttpRequest>(item);
   const itemName = getItemName(editableItem) || 'Untitled Request';
@@ -58,30 +60,11 @@ const HttpRequestPlaygroundView: React.FC<PlaygroundViewProps> = ({
     () => (collection && itemUuid ? getAncestorsByUuid(collection, itemUuid) : []),
     [collection, itemUuid]
   );
-  const inheritedAuth = useMemo(
-    () => getInheritedAuthSummary(collection, ancestry, editableItem),
-    [collection, ancestry, editableItem]
+  const { effectiveAuth, inheritedAuth, inheritedHeaders, effectiveHeaders } = useInheritance(
+    collection,
+    ancestry,
+    editableItem
   );
-  // Resolve the auth so that the runner and the code snippet show the same effective auth.
-  const effectiveAuth = useMemo<Auth | undefined>(() => {
-    const ownAuth = getRequestAuth(editableItem) as Auth | undefined;
-    return ownAuth === 'inherit' ? resolveInheritedAuth(collection, ancestry, editableItem).auth : ownAuth;
-  }, [collection, ancestry, editableItem]);
-
-  // Applies same rules as runner so that the code snippet shows the same effective headers as the runner.
-  const effectiveHeaders = useMemo<HttpRequestHeader[]>(() => {
-    const auth = effectiveAuth && effectiveAuth !== 'inherit' ? effectiveAuth : undefined;
-    const authWritesAuthorization = Boolean(
-      (auth?.type === 'bearer' && auth.token) || (auth?.type === 'basic' && auth.username && auth.password)
-    );
-    const keep = (header: { name?: string }) =>
-      !authWritesAuthorization || (header.name || '').toLowerCase() !== 'authorization';
-    const ownRows = getRequestHeaders(editableItem).filter(keep);
-    const inheritedRows = getInheritedHeaders(collection, ancestry, editableItem)
-      .filter(keep)
-      .map((header) => ({ name: header.name, value: header.value ?? '', disabled: header.disabled }));
-    return [...ownRows, ...inheritedRows];
-  }, [collection, ancestry, editableItem, effectiveAuth]);
 
   useEffect(() => {
     setEditableItem(item);
@@ -207,7 +190,14 @@ const HttpRequestPlaygroundView: React.FC<PlaygroundViewProps> = ({
                 : { width: `${paneSize}%`, borderColor: 'var(--border-color)' }
             }
           >
-            <RequestPane item={editableItem} onItemChange={handleItemChange} inheritedAuth={inheritedAuth} />
+            <RequestPane
+              key={itemUuid}
+              item={editableItem}
+              onItemChange={handleItemChange}
+              inheritedAuth={inheritedAuth}
+              inheritedHeaders={inheritedHeaders}
+              onNavigateToSource={onNavigateToSource}
+            />
           </div>
 
           <SplitDivider orientation={orientation} onPointerDown={startResize} active={isResizing} testId="playground-divider" />

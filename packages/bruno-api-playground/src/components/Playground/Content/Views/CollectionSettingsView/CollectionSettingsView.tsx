@@ -12,16 +12,17 @@ import OverviewTab from '../Common/OverviewTab/OverviewTab';
 import { countEnabled, getItemDocs, scriptsArrayToObject, scriptsObjectToArray } from '@usebruno/api-shared/utils/schemaHelpers';
 import { rowToVariable } from '@usebruno/api-shared/utils/variableDataType';
 import { keyValueRowToEntry } from '../../../../../utils/keyValueRow';
-import { actionsToPostResponseVars, postResponseVarsToActions } from '@usebruno/api-shared/utils/request';
+import { actionsToPostResponseVars, postResponseVarsToActions, type InheritedSourceTab } from '@usebruno/api-shared/utils/request';
 import { StyledWrapper } from './StyledWrapper';
 
 interface CollectionSettingsProps {
   collection: OpenCollection;
   onCollectionChange: (collection: OpenCollection) => void;
+  initialTab?: InheritedSourceTab;
 }
 
-const CollectionSettings: React.FC<CollectionSettingsProps> = ({ collection, onCollectionChange }) => {
-  const [activeTab, setActiveTab] = useState('overview');
+const CollectionSettings: React.FC<CollectionSettingsProps> = ({ collection, onCollectionChange, initialTab = 'overview' }) => {
+  const [activeTab, setActiveTab] = useState<string>(initialTab);
 
   const updateRequest = (request: NonNullable<OpenCollection['request']>) => {
     onCollectionChange({ ...collection, request });
@@ -42,11 +43,6 @@ const CollectionSettings: React.FC<CollectionSettingsProps> = ({ collection, onC
   const handleScriptChange = (scriptType: 'preRequest' | 'postResponse' | 'tests', value: string) => {
     const updatedScripts = { ...scriptsArrayToObject(collection.request?.scripts), [scriptType]: value };
     updateRequest({ ...collection.request, scripts: scriptsObjectToArray(updatedScripts) });
-  };
-
-  const handleAuthChange = (authType: string) => {
-    const auth = authType === 'none' ? undefined : authType === 'inherit' ? 'inherit' : { type: authType };
-    updateRequest({ ...collection.request, auth: auth as NonNullable<OpenCollection['request']>['auth'] });
   };
 
   const headers = collection.request?.headers ?? [];
@@ -101,7 +97,6 @@ const CollectionSettings: React.FC<CollectionSettingsProps> = ({ collection, onC
       content: (
         <AuthTab
           auth={collection.request?.auth}
-          onAuthChange={handleAuthChange}
           onItemChange={onCollectionChange}
           item={collection}
           description="Configures authentication for the entire collection. This applies to all requests using the Inherit option in the Auth tab."

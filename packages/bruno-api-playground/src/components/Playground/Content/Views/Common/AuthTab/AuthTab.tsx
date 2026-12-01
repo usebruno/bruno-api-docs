@@ -1,104 +1,85 @@
 import React from 'react';
+import type { Auth } from '@opencollection/types/common/auth';
 import { Field } from '../../../../../../ui/Field';
-import type { SelectOption } from '@usebruno/api-shared/types/selectOption';
-import { AUTH_DEFAULTS, AUTH_MODE_LABELS, PLACEMENT_OPTIONS } from '@usebruno/api-shared/constants';
-import { REQUEST_PROTOCOL_KEYS } from '@usebruno/api-shared/utils/schemaHelpers';
-import type { InheritedAuthSummary } from '@usebruno/api-shared/utils/request';
+import { AUTH_MODE_LABELS, PLACEMENT_OPTIONS } from '@usebruno/api-shared/constants';
+import { setItemAuth } from '@usebruno/api-shared/utils/schemaHelpers';
+import { canNavigateToSource, type InheritedAuth, type InheritedSourceTab } from '@usebruno/api-shared/utils/request';
+import { GoToIcon } from '@usebruno/api-shared/assets/icons';
+import AuthModeSelect, { authForMode, authModeOf } from '../AuthModeSelect/AuthModeSelect';
 import { StyledWrapper } from './StyledWrapper';
 import NoContentText from '../../../../../../ui/NoContentText/NoContentText';
 
-type AuthFields = { type: string; [field: string]: string | undefined };
+type AuthFields = Record<string, string | undefined>;
 
 interface AuthTabProps {
-  auth: unknown;
-  onAuthChange: (authType: string) => void;
+  auth: Auth | undefined;
   onItemChange?(item: object): void;
   item?: object;
   title?: string;
   description?: string;
   showInherit?: boolean;
   showFullAuth?: boolean;
-  inheritedAuth?: InheritedAuthSummary | null;
+  showModeSelect?: boolean;
+  inheritedAuth?: InheritedAuth | null;
+  onNavigateToSource?: (uuid: string, tab: InheritedSourceTab) => void;
 }
 
 export const AuthTab: React.FC<AuthTabProps> = ({
   auth,
-  onAuthChange,
   onItemChange,
   item,
   title,
   description,
   showInherit = false,
   showFullAuth = false,
-  inheritedAuth
+  showModeSelect = true,
+  inheritedAuth,
+  onNavigateToSource
 }) => {
-  const fields = auth as AuthFields;
-  const authType = typeof auth === 'object' && auth !== null ? fields.type : auth === 'inherit' ? 'inherit' : 'none';
-
-  const modeOptions: SelectOption[] = [
-    { value: 'none', label: 'No Auth' },
-    ...(showInherit ? [{ value: 'inherit', label: 'Inherit' }] : []),
-    ...Object.keys(AUTH_DEFAULTS).map((mode) => ({ value: mode, label: AUTH_MODE_LABELS[mode] ?? mode }))
-  ];
-
-  const updateItemAuth = (newAuth: unknown) => {
+  const updateItemAuth = (newAuth: Auth | undefined) => {
     if (!onItemChange || !item) return;
-    // Write auth where getRequestAuth reads it: a request keeps it in its protocol block
-    // (http/graphql/…); a Collection/Folder nests it under `request` (created if absent).
-    const protocolKey = REQUEST_PROTOCOL_KEYS.find((key) => key in item);
-    const owner = item as Record<string, object | undefined>;
-    if (protocolKey) {
-      onItemChange({ ...item, [protocolKey]: { ...owner[protocolKey], auth: newAuth } });
-    } else {
-      onItemChange({ ...item, request: { ...owner.request, auth: newAuth } });
-    }
+    onItemChange(setItemAuth(item, newAuth));
   };
 
-  const handleAuthTypeChange = (newAuthType: string) => {
-    if (!showFullAuth || !onItemChange || !item) {
-      onAuthChange(newAuthType);
-      return;
-    }
-    if (newAuthType === 'none') {
-      updateItemAuth(undefined);
-    } else if (newAuthType === 'inherit') {
-      updateItemAuth('inherit');
-    } else {
-      updateItemAuth({ ...(AUTH_DEFAULTS[newAuthType] ?? { type: newAuthType }) });
-    }
-  };
+  const navigateToSource = onNavigateToSource && ((uuid: string) => onNavigateToSource(uuid, 'auth'));
+
+  const handleAuthTypeChange = (mode: string) => updateItemAuth(authForMode(mode));
 
   const handleFieldChange = (field: string, value: string) => {
-    updateItemAuth({ ...fields, [field]: value });
+    updateItemAuth({ ...(auth as unknown as AuthFields), [field]: value } as unknown as Auth);
   };
 
-  const textField = (field: string, label: string) => (
-    <Field label={label} htmlFor={`auth-field-${field}`}>
-      <Field.Input
-        id={`auth-field-${field}`}
-        testId={`auth-${field}`}
-        value={fields[field] || ''}
-        placeholder={label}
-        onChange={(value) => handleFieldChange(field, value)}
-      />
-    </Field>
-  );
+  const renderForm = (formAuth: AuthFields, readOnly = false) => {
+    const prefix = readOnly ? 'auth-inherited' : 'auth';
 
-  const secretField = (field: string, label: string) => (
-    <Field label={label} htmlFor={`auth-field-${field}`}>
-      <Field.Input
-        secret
-        id={`auth-field-${field}`}
-        testId={`auth-${field}`}
-        value={fields[field] || ''}
-        placeholder={label}
-        onChange={(value) => handleFieldChange(field, value)}
-      />
-    </Field>
-  );
+    const textField = (field: string, label: string) => (
+      <Field label={label} htmlFor={`${prefix}-field-${field}`}>
+        <Field.Input
+          id={`${prefix}-field-${field}`}
+          testId={`${prefix}-${field}`}
+          value={formAuth[field] || ''}
+          placeholder={label}
+          readOnly={readOnly}
+          onChange={(value) => handleFieldChange(field, value)}
+        />
+      </Field>
+    );
 
-  const renderForm = () => {
-    switch (fields.type) {
+    const secretField = (field: string, label: string) => (
+      <Field label={label} htmlFor={`${prefix}-field-${field}`}>
+        <Field.Input
+          secret
+          id={`${prefix}-field-${field}`}
+          testId={`${prefix}-${field}`}
+          value={formAuth[field] || ''}
+          placeholder={label}
+          readOnly={readOnly}
+          onChange={(value) => handleFieldChange(field, value)}
+        />
+      </Field>
+    );
+
+    switch (formAuth.type) {
       case 'basic':
       case 'digest':
         return (
@@ -114,13 +95,14 @@ export const AuthTab: React.FC<AuthTabProps> = ({
           <>
             {textField('key', 'Key')}
             {textField('value', 'Value')}
-            <Field label="Add To" htmlFor="auth-field-placement">
+            <Field label="Add To" htmlFor={`${prefix}-field-placement`}>
               <Field.Select
-                id="auth-field-placement"
-                testId="auth-placement"
+                id={`${prefix}-field-placement`}
+                testId={`${prefix}-placement`}
                 ariaLabel="Add To"
-                value={fields.placement || 'header'}
+                value={formAuth.placement || 'header'}
                 options={PLACEMENT_OPTIONS}
+                disabled={readOnly}
                 onChange={(value) => handleFieldChange('placement', value)}
               />
             </Field>
@@ -142,28 +124,57 @@ export const AuthTab: React.FC<AuthTabProps> = ({
     }
   };
 
+  const renderInherited = (inherited: InheritedAuth) => {
+    const { auth: inheritedValue, source } = inherited;
+    const mode = authModeOf(inheritedValue);
+    const modeLabel = mode === 'none' ? 'No Auth' : AUTH_MODE_LABELS[mode] ?? mode;
+    const modeLink = canNavigateToSource(source, navigateToSource) ? (
+      <button
+        type="button"
+        className="auth-inherited-mode"
+        data-testid="inherited-auth-mode"
+        aria-label={`Open ${modeLabel} auth in ${source.name}`}
+        onClick={() => navigateToSource!(source.uuid)}
+      >
+        {modeLabel}
+        <GoToIcon width={14} height={14} />
+      </button>
+    ) : (
+      <span className="auth-inherited-mode" data-testid="inherited-auth-mode">
+        {modeLabel}
+      </span>
+    );
+
+    return (
+      <div className="auth-inherited" data-testid="auth-inherit-notice">
+        <p className="auth-inherited-source" data-testid="auth-inherited-source">
+          Auth inherited from <span className="auth-inherited-source-name">{source.name}</span> {modeLink}
+        </p>
+        {typeof inheritedValue === 'object' && (
+          <div className="auth-form" data-testid="auth-inherited-fields">
+            {renderForm(inheritedValue as unknown as AuthFields, true)}
+          </div>
+        )}
+      </div>
+    );
+  };
+
   const renderBody = () => {
     if (!auth) {
       return <NoContentText text="No authentication configured." />;
     }
     if (auth === 'inherit') {
-      return (
-        <p className="auth-empty" data-testid="auth-inherit-notice">
-          {inheritedAuth ? (
-            <>
-              Auth inherited from {inheritedAuth.sourceName}:{' '}
-              <span className="auth-inherited-mode" data-testid="inherited-auth-mode">
-                {inheritedAuth.modeLabel}
-              </span>
-            </>
-          ) : (
-            'Auth inherited from the parent folder or collection.'
-          )}
-        </p>
-      );
+      if (!inheritedAuth) {
+        return (
+          <p className="auth-empty" data-testid="auth-inherit-notice">
+            Auth inherited from the parent folder or collection.
+          </p>
+        );
+      }
+      return renderInherited(inheritedAuth);
     }
     if (showFullAuth) {
-      return <div className="auth-form">{renderForm()}</div>;
+      return <div className="auth-form">{renderForm(auth as unknown as AuthFields)}</div>;
     }
     return <NoContentText text="{title} auth is configured elsewhere." />;
   };
@@ -178,13 +189,14 @@ export const AuthTab: React.FC<AuthTabProps> = ({
       )}
 
       <div className="auth-body">
-        <Field.Select
-          testId="auth-mode-select"
-          ariaLabel="Authentication type"
-          value={authType}
-          options={modeOptions}
-          onChange={handleAuthTypeChange}
-        />
+        {showModeSelect && (
+          <AuthModeSelect
+            testId="auth-tab-mode-select"
+            auth={auth}
+            showInherit={showInherit}
+            onChange={handleAuthTypeChange}
+          />
+        )}
         {renderBody()}
       </div>
     </StyledWrapper>

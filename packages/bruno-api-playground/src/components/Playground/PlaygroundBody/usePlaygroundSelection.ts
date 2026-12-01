@@ -1,4 +1,4 @@
-import { useEffect, useMemo, type MutableRefObject } from 'react';
+import { useEffect, useMemo, useState, type MutableRefObject } from 'react';
 import type { OpenCollection } from '@opencollection/types';
 import type { HttpRequest } from '@opencollection/types/requests/http';
 import { useObservable } from '@usebruno/api-shared/observable/observable';
@@ -8,6 +8,8 @@ import { useNavModel } from '@usebruno/api-shared/document/document';
 import { usePlaygroundUrlState } from '@usebruno/api-shared/hooks';
 import { findItemByUuid } from '@usebruno/api-shared/utils/itemUtils';
 import { isFolder } from '@usebruno/api-shared/utils/schemaHelpers';
+import { COLLECTION_ROOT_CRUMB } from '@usebruno/api-shared/utils/common';
+import type { InheritedSourceTab } from '@usebruno/api-shared/utils/request';
 import { exampleIndexForSlug, exampleSlugForIndex } from '@usebruno/api-shared/routing/slug';
 import { resolvePlaygroundTarget, PLAYGROUND_COLLECTION_SLUG } from './resolvePlaygroundTarget';
 
@@ -38,6 +40,7 @@ export const usePlaygroundSelection = ({
   const selectedItemId = selectedUuid(selection);
   const selectedExampleIndex = typeof selection === 'object' && selection ? selection.exampleIndex : null;
   const uuidToSlug = model.slugByUuid;
+  const [sourceTab, setSourceTab] = useState<InheritedSourceTab>();
 
   const selectedItem = useMemo(
     () => findItemByUuid(collection?.items, selectedItemId),
@@ -76,20 +79,24 @@ export const usePlaygroundSelection = ({
     appliedSlugRef.current = key;
     selectionState.set(target.uuid ? { uuid: target.uuid, exampleIndex } : target.view as PlaygroundSelection);
     folders.expand(target.expandUuids);
+    setSourceTab(undefined);
   }, [requestSlug, exampleSlug, model, collection, appliedSlugRef, selectionState, folders]);
 
-  const navigate = (slug: string) => {
+  const navigate = (slug: string): boolean => {
     const target = resolvePlaygroundTarget(slug, model);
-    if (!target || !target.uuid) return;
+    if (!target || !target.uuid) return false;
     selectionState.set({ uuid: target.uuid, exampleIndex: null });
     folders.expand(target.expandUuids);
+    setSourceTab(undefined);
     appliedSlugRef.current = slug;
     setRequestSlug(slug);
     onSelected();
+    return true;
   };
 
   const selectExample = (requestUuid: string, index: number) => {
     selectionState.set({ uuid: requestUuid, exampleIndex: index });
+    setSourceTab(undefined);
     const slug = uuidToSlug.get(requestUuid);
     if (slug) {
       const item = findItemByUuid(collection?.items, requestUuid);
@@ -103,9 +110,20 @@ export const usePlaygroundSelection = ({
 
   const openCollection = () => {
     selectionState.set('collection-settings');
+    setSourceTab(undefined);
     appliedSlugRef.current = PLAYGROUND_COLLECTION_SLUG;
     setRequestSlug(PLAYGROUND_COLLECTION_SLUG); // persist so a reload restores it
     onSelected();
+  };
+
+  const openInheritedSource = (uuid: string, tab: InheritedSourceTab) => {
+    if (uuid === COLLECTION_ROOT_CRUMB) {
+      openCollection();
+    } else {
+      const slug = uuidToSlug.get(uuid);
+      if (!slug || !navigate(slug)) return;
+    }
+    setSourceTab(tab);
   };
 
   return {
@@ -117,6 +135,8 @@ export const usePlaygroundSelection = ({
     uuidToSlug,
     navigate,
     selectExample,
-    openCollection
+    openCollection,
+    sourceTab,
+    openInheritedSource
   };
 };

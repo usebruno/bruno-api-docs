@@ -118,6 +118,8 @@ const SeededPlaygroundBody: React.FC<PlaygroundBodyProps> = ({
             dock={dock}
             orientation={orientation}
             configureCount={configureCount}
+            sourceTab={selection.sourceTab}
+            onNavigateToSource={selection.openInheritedSource}
           />
         </div>
       </StyledWrapper>

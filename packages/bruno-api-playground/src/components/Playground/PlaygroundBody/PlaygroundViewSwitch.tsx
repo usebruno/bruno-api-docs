@@ -8,6 +8,7 @@ import { useObservable } from '@usebruno/api-shared/observable/observable';
 import { getItemUuid } from '@usebruno/api-shared/utils/itemUtils';
 import { isFolder, isScriptFile } from '@usebruno/api-shared/utils/schemaHelpers';
 import type { DockMode } from '@usebruno/api-shared/utils/playgroundDock';
+import type { InheritedSourceTab } from '@usebruno/api-shared/utils/request';
 import PlaygroundView from '../Content/Views/PlaygroundView/PlaygroundView';
 import FolderSettingsView from '../Content/Views/FolderSettingsView/FolderSettingsView';
 import EnvironmentsView from '../Content/Views/EnvironmentsView/EnvironmentsView';
@@ -24,6 +25,8 @@ interface PlaygroundViewSwitchProps {
   dock: DockMode;
   orientation: 'horizontal' | 'vertical';
   configureCount: number;
+  sourceTab?: InheritedSourceTab;
+  onNavigateToSource: (uuid: string, tab: InheritedSourceTab) => void;
 }
 
 const PlaygroundViewSwitch: React.FC<PlaygroundViewSwitchProps> = ({
@@ -33,7 +36,9 @@ const PlaygroundViewSwitch: React.FC<PlaygroundViewSwitchProps> = ({
   collection,
   dock,
   orientation,
-  configureCount
+  configureCount,
+  sourceTab,
+  onNavigateToSource
 }) => {
   const { activeEnvName } = useEnvState();
   const { workspace } = usePlayground();
@@ -42,7 +47,13 @@ const PlaygroundViewSwitch: React.FC<PlaygroundViewSwitchProps> = ({
   const requestStartedAt = useObservable(workspace, (state) => state.requestStartedAt[selectedItemUuid] ?? null);
 
   if (viewMode === 'collection-settings' && collection) {
-    return <CollectionSettingsView collection={collection} onCollectionChange={workspace.replaceCollection} />;
+    return (
+      <CollectionSettingsView
+        collection={collection}
+        onCollectionChange={workspace.replaceCollection}
+        initialTab={sourceTab}
+      />
+    );
   }
   if (viewMode === 'environments' && collection) {
     return (
@@ -60,7 +71,14 @@ const PlaygroundViewSwitch: React.FC<PlaygroundViewSwitchProps> = ({
       if (uuid) workspace.updateFolder({ uuid, folder });
     };
     return (
-      <FolderSettingsView folder={selectedItem as Folder} collection={collection} onFolderChange={onFolderChange} />
+      <FolderSettingsView
+        key={getItemUuid(selectedItem)}
+        folder={selectedItem as Folder}
+        collection={collection}
+        onFolderChange={onFolderChange}
+        onNavigateToSource={onNavigateToSource}
+        initialTab={sourceTab}
+      />
     );
   }
   if (
@@ -93,6 +111,7 @@ const PlaygroundViewSwitch: React.FC<PlaygroundViewSwitchProps> = ({
         response={response}
         requestStartedAt={requestStartedAt}
         actions={workspace}
+        onNavigateToSource={onNavigateToSource}
       />
     );
   }

@@ -179,7 +179,7 @@ const RequestPane: React.FC<RequestPaneProps> = ({
       description="Configures authentication for this request."
       showInherit={true}
       showFullAuth={true}
-      showModeSelect={false}
+      showModeSelect
       inheritedAuth={inheritedAuth}
       onNavigateToSource={onNavigateToSource}
     />
@@ -263,14 +263,6 @@ const RequestPane: React.FC<RequestPaneProps> = ({
       id: 'auth',
       label: 'Auth',
       contentIndicator: auth ? '•' : undefined,
-      rightElement: (
-        <AuthModeSelect
-          testId="request-auth-mode-select"
-          auth={auth}
-          showInherit
-          onChange={(mode) => onItemChange(setItemAuth(item, authForMode(mode)))}
-        />
-      ),
       content: renderAuth()
     },
     {

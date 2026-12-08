@@ -10,7 +10,6 @@ import ParamsTab from '../../Common/ParamsTab/ParamsTab';
 import BodyTab from '../../Common/BodyTab/BodyTab';
 import BodyModeSelector from '../../Common/BodyModeSelector/BodyModeSelector';
 import AuthTab from '../../Common/AuthTab/AuthTab';
-import AuthModeSelect, { authForMode } from '../../Common/AuthModeSelect/AuthModeSelect';
 import ScriptsTab from '../../Common/ScriptsTab/ScriptsTab';
 import TestsTab from '../../Common/TestsTab/TestsTab';
 import AssertsTab from '../../Common/AssertsTab/AssertsTab';
@@ -29,8 +28,7 @@ import {
   scriptsArrayToObject,
   scriptsObjectToArray,
   getRequestUrl,
-  getItemDocs,
-  setItemAuth
+  getItemDocs
 } from '@/utils/schemaHelpers';
 import { setUrlQueryParams } from '@/utils/pathParams';
 import {

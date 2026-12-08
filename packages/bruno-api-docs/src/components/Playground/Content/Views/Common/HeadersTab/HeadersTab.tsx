@@ -113,7 +113,7 @@ const HeadersDisplay: React.FC<Omit<HeadersTabProps, 'title' | 'description'>> =
 
   const tableRows: HeaderTableRow[] = displayGroupedTable
     ? [
-        createSectionRow('inherited', 'Inherited Headers', isInheritedSectionExpanded),
+        createSectionRow('inherited', `Inherited Headers (${inheritedHeaders.length})`, isInheritedSectionExpanded),
         ...(isInheritedSectionExpanded ? inheritedHeaders.map(inheritedRow) : []),
         createSectionRow('request', `Request Headers (${headersData.length})`, isRequestSectionExpanded),
         ...(isRequestSectionExpanded ? headersData : [])

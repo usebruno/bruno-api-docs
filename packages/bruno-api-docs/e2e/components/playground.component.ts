@@ -9,7 +9,7 @@ import { PlaygroundVariableComponent } from './playground/playground-variable.co
 import { EnvSwitcherComponent } from './layout/env-switcher.component';
 import { EnvEditorComponent } from './environments/env-editor.component';
 import { CodeSnippetComponent } from './request/code-snippet.component';
-import type { DockMode } from '../../src/utils/playgroundDock';
+import type { DockMode } from '../../../bruno-shared/src/utils/playgroundDock';
 import { SidebarComponent } from './sidebar.component';
 
 export class PlaygroundComponent extends BaseComponent {
@@ -51,7 +51,7 @@ export class PlaygroundComponent extends BaseComponent {
     name: /Bruno Testbench|Collection/
   });
 
-  readonly view = this.page.getByTestId('playground-view');
+  readonly view = this.root.getByTestId('playground-view');
   readonly viewTitle = this.view.getByTestId('title-label');
   readonly bulkEditToggle = this.view.getByTestId('bulk-edit-toggle');
   readonly sidebarToggle = this.page.getByTestId('playground-sidebar-toggle');
@@ -74,6 +74,7 @@ export class PlaygroundComponent extends BaseComponent {
   readonly scriptFile = this.view.getByTestId('playground-script-file');
   readonly scriptFileTitle = this.view.getByTestId('playground-script-file-title');
   readonly exampleView = this.page.getByTestId('example-view');
+  readonly exampleViewName = this.page.getByTestId('example-view-name');
   readonly exampleViewRequest = this.page.getByTestId('example-view-request');
   readonly exampleViewResponse = this.page.getByTestId('example-view-response');
 
@@ -94,6 +95,10 @@ export class PlaygroundComponent extends BaseComponent {
 
   sidebarItem(name: string): Locator {
     return this.treeItems.filter({ hasText: name }).first();
+  }
+
+  folderChevron(name: string): Locator {
+    return this.sidebarItem(name).locator('.navlink-chevron');
   }
 
   sidebarItemLink(name: string): Locator {

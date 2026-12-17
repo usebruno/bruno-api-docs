@@ -30,7 +30,7 @@ test.describe('Playground request — inherited headers', () => {
     await inheritedHeaders.toggle.click();
 
     await expect(inheritedHeaders.toggle).toHaveText('Hide Additional Headers');
-    await expect(inheritedHeaders.inheritedSectionToggle).toHaveText('Inherited Headers');
+    await expect(inheritedHeaders.inheritedSectionToggle).toHaveText('Inherited Headers (3)');
     await expect(inheritedHeaders.inheritedSectionToggle).toHaveAttribute('aria-expanded', 'true');
     await expect(inheritedHeaders.requestSectionToggle).toHaveText('Request Headers (0)');
     await expect(inheritedHeaders.rows).toHaveCount(3);

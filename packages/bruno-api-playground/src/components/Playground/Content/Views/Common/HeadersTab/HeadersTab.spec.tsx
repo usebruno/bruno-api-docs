@@ -109,7 +109,7 @@ describe('HeadersTab', () => {
 
       it('groups inherited and request headers under their section rows', () => {
         const root = useRenderToDom(groupedTab);
-        expect(getByTestId(root, 'headers-tab-inherited-section-toggle').text.trim()).toBe('Inherited Headers');
+        expect(getByTestId(root, 'headers-tab-inherited-section-toggle').text.trim()).toBe('Inherited Headers (2)');
         expect(getByTestId(root, 'headers-tab-request-section-toggle').text.trim()).toBe('Request Headers (1)');
         expect(getByTestId(root, 'headers-tab-toggle-inherited').text.trim()).toBe('Hide Additional Headers');
       });

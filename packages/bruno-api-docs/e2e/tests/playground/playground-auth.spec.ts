@@ -107,12 +107,11 @@ test.describe('Playground request — inherited auth source', () => {
     await expect(playground.auth.inheritedSource).toHaveText('Auth inherited from Bruno Testbench Bearer Token');
   });
 
-  test('the auth mode select sits in the tab row and only on the Auth tab', async ({ playground }) => {
+  test('the auth mode select sits inside the Auth tab', async ({ playground }) => {
     await playground.openTreeItem(['billing', 'customers', 'Get All Customers']);
     await playground.selectTab('auth');
 
     await expect(playground.auth.modeSelect).toHaveText('Inherit');
-    await expect(playground.auth.panelModeSelect).toHaveCount(0);
 
     await playground.selectTab('headers');
     await expect(playground.auth.modeSelect).toHaveCount(0);

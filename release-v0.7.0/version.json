@@ -1,0 +1,8 @@
+{
+  "sha": "21ce60e",
+  "ref": "release/v0.7.0",
+  "version": "0.7.0",
+  "env": "qa",
+  "run": "https://github.com/usebruno/bruno-api-docs/actions/runs/49984831207",
+  "built_at": "2026-12-17T05:35:14Z"
+}

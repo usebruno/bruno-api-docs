@@ -137,12 +137,12 @@ jobs:
           FOLDER: ${{ needs.build.outputs.folder }}
           SHA: ${{ needs.build.outputs.sha }}
         run: |
-          for _ in $(seq 1 40); do
+          for _ in $(seq 1 80); do
             live=$(curl -fsS "$PAGES_URL/$FOLDER/version.json?nocache=$RANDOM" | jq -r .sha || true)
             [ "$live" = "$SHA" ] && echo "live: $PAGES_URL/$FOLDER/" && exit 0
             sleep 15
           done
-          echo "Pages did not serve $SHA within 10 minutes"
+          echo "Pages did not serve $SHA within 20 minutes"
           exit 1
 
   notify:

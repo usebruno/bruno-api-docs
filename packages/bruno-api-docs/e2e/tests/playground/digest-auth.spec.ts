@@ -191,7 +191,7 @@ test.describe('digest auth — inheritance and variables', () => {
 
     await playground.openTreeItem(['billing', 'customers']);
     await playground.folderSettingsTab('auth').click();
-    await playground.auth.selectMode('digest');
+    await playground.auth.selectPanelMode('digest');
     await playground.auth.field('username').fill('user');
     await playground.auth.field('password').fill('pass');
 

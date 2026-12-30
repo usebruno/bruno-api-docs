@@ -19,8 +19,13 @@ export const StyledWrapper = styled.button`
   cursor: pointer;
   transition: border-color 0.15s ease;
 
+  &:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
   .oc-select-label {
-    font-size: 0.75rem;
+    font-size: var(--oc-font-size-sm);
     font-weight: 600;
     line-height: 1;
     white-space: nowrap;

@@ -28,8 +28,8 @@ export const StyledWrapper = styled.div`
     font-family: var(--font-sans);
     font-weight: 500;
     font-style: italic;
-    font-size: 0.8125rem;
-    line-height: 1;
+    font-size: var(--oc-font-size-base);
+    line-height: 1.2;
     letter-spacing: normal;
     color: var(--text-secondary);
   }
@@ -74,7 +74,7 @@ export const StyledWrapper = styled.div`
   .property-key {
     font-family: var(--font-sans);
     font-weight: 400;
-    font-size: 0.75rem;
+    font-size: var(--oc-font-size-sm);
     line-height: 1.2;
     letter-spacing: normal;
     color: var(--text-primary);
@@ -92,7 +92,7 @@ export const StyledWrapper = styled.div`
     min-width: 0;
     font-family: 'Fira Code', var(--font-mono);
     font-weight: 400;
-    font-size: 0.75rem;
+    font-size: var(--oc-font-size-sm);
     line-height: 1.2;
     letter-spacing: normal;
     color: var(--text-primary);
@@ -103,31 +103,29 @@ export const StyledWrapper = styled.div`
     gap: 0.5rem;
     min-width: 0;
   }
-  .property-value-line .disabled-badge {
-    margin-left: auto;
-    align-self: center;
-    flex: none;
+  .property-row:has(> .property-trailing) {
+    grid-template-columns: minmax(8.75rem, 15rem) minmax(0, 1fr) auto;
+    padding-right: 0;
   }
-  .property-row > .inherited-source {
-    grid-column: 2;
+  .property-trailing {
+    grid-column: 3;
     grid-row: 1;
-    justify-self: end;
     align-self: stretch;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
     position: sticky;
     right: 0;
     z-index: 1;
     padding-left: 0.5rem;
-    padding-right: 0.5rem;
+    padding-right: 0.875rem;
     background: var(--oc-background-base);
   }
-  .property-row:has(.description) > .inherited-source {
-    grid-row: 1 / span 2;
+  .property-trailing:has(> .inherited-source) {
+    padding-right: 0.5rem;
   }
-  .property-row:has(> .inherited-source) .property-value-cell {
-    padding-right: 2.5rem;
-  }
-  .property-row:has(> .inherited-source) .description {
-    min-width: calc(100% - 2.5rem);
+  .property-row:has(> .property-trailing) .description {
+    grid-column: 1 / 3;
   }
   .property-value-main {
     min-width: 0;
@@ -146,7 +144,7 @@ export const StyledWrapper = styled.div`
   .property-type {
     flex-shrink: 0;
     font-family: var(--font-sans);
-    font-size: 0.6875rem;
+    font-size: var(--oc-font-size-xs);
     line-height: 1.2;
     color: var(--text-muted);
   }
@@ -160,6 +158,9 @@ export const StyledWrapper = styled.div`
     }
     .property-row {
       grid-template-columns: 8.75rem minmax(0, 1fr);
+    }
+    .property-row:has(> .property-trailing) {
+      grid-template-columns: 8.75rem minmax(0, 1fr) auto;
     }
     .property-value-main .oc-truncate {
       overflow: hidden;

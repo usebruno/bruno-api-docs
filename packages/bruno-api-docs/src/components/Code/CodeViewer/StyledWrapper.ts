@@ -20,12 +20,17 @@ export const StyledWrapper = styled.div`
     top: 8px;
     right: 8px;
     z-index: 1;
-    opacity: 0;
+    opacity: 1;
     transition: opacity 0.15s ease;
   }
-  &:hover .code-copy-floating,
-  .code-copy-floating:focus-visible {
-    opacity: 1;
+  @media (hover: hover) and (not (any-pointer: coarse)) {
+    .code-copy-floating {
+      opacity: 0;
+    }
+    &:hover .code-copy-floating,
+    .code-copy-floating:focus-visible {
+      opacity: 1;
+    }
   }
 
   .code-content {
@@ -53,13 +58,13 @@ export const StyledWrapper = styled.div`
   }
 
   .code-content pre {
-    font-size: 0.75rem;
+    font-size: var(--oc-font-size-sm);
     color: var(--text-primary);
     line-height: 1.65;
   }
   .code-content code {
     color: var(--text-primary);
-    font-size: 0.75rem;
+    font-size: var(--oc-font-size-sm);
   }
  
   .code-content .var {
@@ -84,7 +89,7 @@ export const StyledWrapper = styled.div`
     padding: 0 0.625rem 0 0.75rem;
     font-family: 'Fira Code', var(--font-mono);
     font-weight: 400;
-    font-size: 0.75rem;
+    font-size: var(--oc-font-size-sm);
     line-height: 1.65;
     letter-spacing: normal;
   }
@@ -98,7 +103,7 @@ export const StyledWrapper = styled.div`
   .code-content--numbered code {
     font-family: 'Fira Code', var(--font-mono);
     font-weight: 400;
-    font-size: 0.75rem;
+    font-size: var(--oc-font-size-sm);
     line-height: 1.65;
     letter-spacing: normal;
   }

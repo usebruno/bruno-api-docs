@@ -6,15 +6,15 @@ export const StyledWrapper = styled.div`
   color: var(--text-primary);
   padding-top: 0.1rem;
   padding-bottom: 0.1rem;
-  --sticky-url-clearance: 4.25rem;
+  --sticky-url-clearance: 4.45rem;
 
   .request-url-sticky {
     position: sticky;
-    top: 1rem;
+    top: 0.75rem;
     z-index: 2;
     margin-top: 0.75rem;
     background: var(--content-bg);
-    box-shadow: 0 0 0 1rem var(--content-bg);
+    box-shadow: 0 0 0 0.75rem var(--content-bg);
   }
 
   .request-before-columns {
@@ -48,6 +48,8 @@ export const StyledWrapper = styled.div`
     position: sticky;
     top: var(--sticky-url-clearance);
     align-self: start;
+    max-height: calc(100vh - 8.5rem);
+    overflow-y: auto;
   }
 
   .request-fullwidth {
@@ -62,6 +64,8 @@ export const StyledWrapper = styled.div`
     }
     .request-col-right {
       position: static;
+      max-height: none;
+      overflow-y: visible;
     }
   }
 `;

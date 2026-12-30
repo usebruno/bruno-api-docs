@@ -186,7 +186,7 @@ items:
 
           ### 🔄 How WebSockets Work
 
-          * **The Handshake:** A WebSocket session begins with an HTTP GET request containing a specific 'Upgrade' header. If both sides agree, the server responds with a '101 Switching Protocols' status code. 
+          * **The Handshake:** A WebSocket session begins with an HTTP GET request containing a specific 'Upgrade' header. If both sides agree, the server responds with a '101 Switching Protocols' status code.
           * **Data Transfer:** After the handshake, the connection is upgraded. Clients and servers can send data back and forth as messages, which are composed of one or more data frames.
           * **Control Frames:** Besides payload data, the connection maintains its health using control frames such as *ping* and *pong* to detect dead connections, and *close* frames to gracefully disconnect.
 
@@ -673,6 +673,40 @@ items:
 
       Line one<br/>line two
 
+      #### Task with a link
+
+      - [x](https://example.com)
+
+      #### Raw HTML
+
+      Authorization: Bearer <token>
+
+      Set the <title> field.
+
+      <div>raw html</div>
+
+      <img alt="Billing badge" width="40" height="40" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=" onerror="window.__ocInjected = 'img'">
+
+      <script>window.__ocInjected = 'script'</script>
+
+      <div class="fixed inset-0 md-table-scroll" style="position:fixed;inset:0" data-nav-headings id="overlay">Styled block</div>
+
+      <a href="#overlay">Jump to styled block</a>
+
+      [Go to customers](#/billing/customers)
+
+      <form action="https://example.com/collect"><input type="text" name="password"><button>Sign in</button></form>
+
+      <a href="javascript:window.__ocInjected='link'">Unsafe link</a>
+
+      #### Sparse rows
+
+      | Name | Value |
+      | --- | --- |
+      | alpha | 1 |
+      | | |
+      | beta | 2 |
+
       #### Invoice fields
 
       | Field | Example |
@@ -685,6 +719,9 @@ items:
       const receipt = await bru.get('/invoices/42/receipt?include=lineItems,taxes,discounts,refunds,adjustments,credits&expand=customer,subscription,paymentMethod&currency=usd&locale=en-GB&format=pdf');
       \`\`\`
     request:
+      headers:
+        - name: "X-Billing-Account"
+          value: "acct_billing_folder"
       auth: inherit
       scripts:
         - type: before-request
@@ -713,6 +750,9 @@ items:
           seq: 1
           tags: ["customers"]
         request:
+          headers:
+            - name: "X-Tenant-Id"
+              value: "tenant_customers_folder"
           auth: inherit
           scripts:
             - type: before-request
@@ -1080,7 +1120,14 @@ items:
           type: folder
           seq: 4
         request:
-          auth: inherit
+          headers:
+            - name: "collection-header"
+              value: "invoices-folder-header-value"
+          auth:
+            type: apikey
+            key: "X-API-Key"
+            value: "invoices-folder-api-key"
+            placement: header
         items:
           - info:
               name: Get All Invoices
@@ -1089,6 +1136,9 @@ items:
             http:
               method: GET
               url: '{{baseUrl}}/billing/invoices'
+              headers:
+                - name: "X-Billing-Account"
+                  value: "acct_get_all_invoices"
               auth: inherit
             settings:
               encodeUrl: true

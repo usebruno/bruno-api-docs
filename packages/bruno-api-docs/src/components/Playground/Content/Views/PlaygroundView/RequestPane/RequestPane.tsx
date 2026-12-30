@@ -31,16 +31,31 @@ import {
   getItemDocs
 } from '@/utils/schemaHelpers';
 import { setUrlQueryParams } from '@/utils/pathParams';
-import { actionsToPostResponseVars, postResponseVarsToActions, type InheritedAuthSummary } from '@/utils/request';
+import {
+  actionsToPostResponseVars,
+  postResponseVarsToActions,
+  type InheritedAuth,
+  type InheritedHeaderRow,
+  type InheritedSourceTab
+} from '@/utils/request';
 import { keyValueRowToEntry } from '@/utils/keyValueRow';
+import { getItemUuid } from '@/utils/itemUtils';
 
 interface RequestPaneProps {
   item: HttpRequest;
   onItemChange: (item: HttpRequest) => void;
-  inheritedAuth?: InheritedAuthSummary | null;
+  inheritedAuth?: InheritedAuth | null;
+  inheritedHeaders?: InheritedHeaderRow[];
+  onNavigateToSource?: (uuid: string, tab: InheritedSourceTab) => void;
 }
 
-const RequestPane: React.FC<RequestPaneProps> = ({ item, onItemChange, inheritedAuth }) => {
+const RequestPane: React.FC<RequestPaneProps> = ({
+  item,
+  onItemChange,
+  inheritedAuth,
+  inheritedHeaders,
+  onNavigateToSource
+}) => {
   const [activeTab, setActiveTab] = useSessionStorage('oc-docs:playgroundRequestTab', 'overview');
 
   const handleParamsChange = (params: KeyValueRow[]) => {
@@ -118,6 +133,7 @@ const RequestPane: React.FC<RequestPaneProps> = ({ item, onItemChange, inherited
 
   const renderParams = () => (
     <ParamsTab
+      key={getItemUuid(item)}
       params={params}
       onParamsChange={handleParamsChange}
     />
@@ -135,9 +151,12 @@ const RequestPane: React.FC<RequestPaneProps> = ({ item, onItemChange, inherited
 
   const renderHeaders = () => (
     <HeadersTab
+      key={getItemUuid(item)}
       headers={headers}
       onHeadersChange={handleHeadersChange}
       description="Headers sent with this request."
+      inheritedHeaders={inheritedHeaders}
+      onNavigateToSource={onNavigateToSource}
     />
   );
 
@@ -153,13 +172,14 @@ const RequestPane: React.FC<RequestPaneProps> = ({ item, onItemChange, inherited
   const renderAuth = () => (
     <AuthTab
       auth={auth}
-      onAuthChange={() => {}} // Not used for full auth
       onItemChange={onItemChange}
       item={item}
       description="Configures authentication for this request."
       showInherit={true}
       showFullAuth={true}
+      showModeSelect
       inheritedAuth={inheritedAuth}
+      onNavigateToSource={onNavigateToSource}
     />
   );
 

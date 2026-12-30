@@ -13,8 +13,8 @@ export const StyledWrapper = styled.div`
     flex-shrink: 0;
   }
   .request-url-bar-method .method-badge {
-    font-size: 0.75rem;
-    line-height: 1.125rem;
+    font-size: var(--oc-font-size-sm);
+    line-height: 1.5;
     letter-spacing: 0.04em;
     min-width: unset;
     padding: 0;
@@ -25,12 +25,15 @@ export const StyledWrapper = styled.div`
     min-width: 0;
     font-family: var(--font-mono);
     font-weight: 400;
-    font-size: 0.75rem;
-    line-height: 1.125rem;
+    font-size: var(--oc-font-size-sm);
+    line-height: 1.5;
     color: var(--text-primary);
-    overflow: hidden;
-    text-overflow: ellipsis;
+    overflow-x: auto;
     white-space: nowrap;
+    scrollbar-width: none;
+  }
+  .request-url-bar-url::-webkit-scrollbar {
+    display: none;
   }
   .request-url-bar-actions {
     display: inline-flex;
@@ -43,6 +46,17 @@ export const StyledWrapper = styled.div`
     height: 1.5rem;
     background-color: var(--oc-background-base);
     border-color: var(--oc-table-border);
+  }
+
+  @media (hover: hover) and (not (any-pointer: coarse)) {
+    .request-url-bar-actions .copy-button {
+      opacity: 0;
+      transition: opacity 0.15s ease;
+    }
+    &:hover .request-url-bar-actions .copy-button,
+    .request-url-bar-actions .copy-button:focus-visible {
+      opacity: 1;
+    }
   }
 
   .request-try {

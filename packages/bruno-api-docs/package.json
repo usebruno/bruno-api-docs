@@ -1,6 +1,6 @@
 {
   "name": "@usebruno/api-docs",
-  "version": "0.5.0",
+  "version": "0.6.0",
   "description": "Interactive API documentation component for OpenCollection - supports both React components and standalone JavaScript",
   "type": "module",
   "main": "dist/oc-playground.umd.js",
@@ -80,6 +80,7 @@
     "chai": "~5.3.3",
     "codemirror": "^6.0.2",
     "crypto-js": "^4.2.0",
+    "dompurify": "3.4.17",
     "fast-json-format": "~0.4.0",
     "fuse.js": "^7.5.0",
     "highlight.js": "~11.8.0",

@@ -6,7 +6,7 @@ import { buildRequestUrl } from '@/utils/pathParams';
 import { buildDigestAuthorization, findDigestChallenge, getDigestCredentials } from './utils/digest-auth';
 import { classifyRequestError, DigestAuthError, UnresolvedVariableError, DEFAULT_TIMEOUT_MS } from './classifyRequestError';
 import { detectContentTypeFromBytes, isByteFormatContentType } from '@/utils/response';
-import { RESPONSE_LARGE_THRESHOLD } from '@/constants';
+import { BODY_CONTENT_TYPE, RESPONSE_LARGE_THRESHOLD } from '@/constants';
 import stripJsonComments from 'strip-json-comments';
 import { statusCodePhrase } from '@/utils/exampleResponse';
 
@@ -220,18 +220,18 @@ export class RequestExecutor {
       });
     }
 
-    // Auto-set Content-Type for JSON bodies if not already set
-    if (body && 'type' in body && body.type === 'json') {
+    const bodyType = body && 'type' in body ? body.type : undefined;
+    if (bodyType === 'json' || bodyType === 'xml' || bodyType === 'form-urlencoded') {
       const hasContentType = requestHeaders?.some((h) =>
         !h.disabled && h.name.toLowerCase() === 'content-type'
       );
       if (!hasContentType) {
-        headers['Content-Type'] = 'application/json';
+        headers['Content-Type'] = BODY_CONTENT_TYPE[bodyType];
       }
     }
 
     // Let the browser set multipart/form-data with its boundary — drop any manual one.
-    if (body && 'type' in body && body.type === 'multipart-form') {
+    if (bodyType === 'multipart-form') {
       removeHeader(headers, 'Content-Type');
     }
 

@@ -102,6 +102,56 @@ describe('RequestExecutor', () => {
   });
 
   describe('request body', () => {
+    const buildPost = async (
+      body: NonNullable<HttpRequest['http']>['body'],
+      headers?: NonNullable<HttpRequest['http']>['headers']
+    ) => {
+      const fetchMock = vi.fn<typeof fetch>().mockResolvedValue(new Response('{}'));
+      vi.stubGlobal('fetch', fetchMock);
+      await new RequestExecutor().executeRequest({
+        type: 'http',
+        http: { method: 'POST', url: 'https://api.example.com/data', body, headers }
+      });
+      const [url, options] = fetchMock.mock.calls[0];
+      return new Request(url, options);
+    };
+
+    it('sends URL-encoded form data with the form content type', async () => {
+      const request = await buildPost({
+        type: 'form-urlencoded',
+        data: [{ name: 'scope', value: 'read write' }]
+      });
+      expect(request.headers.get('content-type')).toBe('application/x-www-form-urlencoded');
+      expect(await request.text()).toBe('scope=read+write');
+    });
+
+    it('sends an XML body with the XML content type', async () => {
+      const request = await buildPost({ type: 'xml', data: '<item />' });
+      expect(request.headers.get('content-type')).toBe('application/xml');
+      expect(await request.text()).toBe('<item />');
+    });
+
+    it('keeps an explicit content type regardless of its casing', async () => {
+      const request = await buildPost({ type: 'xml', data: '<item />' }, [
+        { name: 'content-TYPE', value: 'text/xml' }
+      ]);
+      expect(request.headers.get('content-type')).toBe('text/xml');
+    });
+
+    it('still sets the default JSON content type', async () => {
+      const request = await buildPost({ type: 'json', data: '{}' });
+      expect(request.headers.get('content-type')).toBe('application/json');
+    });
+
+    it('lets fetch supply the multipart boundary', async () => {
+      const request = await buildPost(
+        { type: 'multipart-form', data: [{ name: 'field', type: 'text', value: 'value' }] },
+        [{ name: 'Content-Type', value: 'multipart/form-data' }]
+      );
+      expect(request.headers.get('content-type')).toMatch(/^multipart\/form-data; boundary=/);
+      expect((await request.formData()).get('field')).toBe('value');
+    });
+
     const sendWithBody = async (method: string) => {
       const fetchMock = vi.fn().mockResolvedValue({
         status: 200,

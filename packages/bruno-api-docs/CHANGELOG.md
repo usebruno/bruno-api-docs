@@ -1,5 +1,20 @@
 # @usebruno/api-docs
 
+## 0.7.0
+
+### Minor Changes
+
+- 7e8ca46: Allow displaying inherited headers and inherited auth details in request view inside playground
+- 5b189b2: feat(playground): adds request search to the playground sidebar (filters by request and folder name) and moves the environment switcher to the playground header, with a "Configure" shortcut to the Environments page. Both environment switchers (docs header and playground) now have a "No environment" option. Sending a request whose URL host is still an unresolved `{{variable}}` now fails before sending with "Variable not found".
+
+### Patch Changes
+
+- 4db323c: Use font size variables from theme and add font sizes for the backstage theme variant
+- 302917d: UI parity fixes: playground opens as a modal, Params gets Bulk edit, long URLs scroll, and table and tooltip fixes.
+- 5998e2d: UI parity fixes: markdown docs render raw HTML like the app (cleaned with DOMPurify, so scripts, event handlers, styles and forms are removed), The inherited auth badge always names its source, and gRPC requests that inherit an auth mode gRPC cannot use say so and fall back to no auth. The asterisk and other characters now use Inter's contextual forms, as in the app.
+- 5934458: display the inherited headers count and display the auth selector in a new line
+- 9aba839: test(e2e): add Playwright coverage for the Collection Docs sidebar
+
 ## 0.5.0
 
 ### Minor Changes
